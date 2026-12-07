@@ -136,6 +136,7 @@ main{padding-block:28px 40px}
  <section class="sec" id="sw" hidden>
   <h2>Switching to this persona</h2>
   <p class="lead" id="swLead"></p>
+  <p class="lead">The steps follow the setup recordings linked at the top of each column.</p>
   <div class="cols">
    <div class="col a"><h3>Android · Floaty</h3><a class="vid" href="https://drive.google.com/file/d/1aC_hXlCQSitiPj2gZ8FuKDeLLBVgk-5-/view?usp=drive_link" target="_blank" rel="noopener">Watch the Android setup recording</a><div id="swA"></div></div>
    <div class="col i"><h3>iPhone · Siri</h3><a class="vid" href="https://drive.google.com/file/d/1l8vRBN9T-C9-Rqyklut-j2dxEWmOr2N5/view?usp=drive_link" target="_blank" rel="noopener">Watch the iPhone setup recording</a><div class="alert" role="note"><b>Don't change the Apple ID</b>Keep the Apple Account that is already signed in on this iPhone. Only the Google test account changes.</div><div id="swI"></div></div>
@@ -335,6 +336,7 @@ const A=p=>[
   ['hey','Gemini → profile → Settings → Hey Google &amp; Voice Match → <b>off</b>.','Siri\'s voice during the iPhone run must not wake Gemini.'],
   ['perm','Settings → Apps → Google → Permissions: Location (<b>Allow all the time</b>), Contacts, Phone, SMS, Camera, Photos &amp; videos, Microphone, Notifications. Special app access → Do Not Disturb access (Notification Policy Access) → Google → <b>Allow</b>.','The client lists these runtime permissions. It says they can also be granted when prompted.'],
   ['act','Gemini → profile → Gemini Apps Activity → <b>on</b>.','The client requires it, and the conversation URL depends on it.'],
+  ['mem','Gemini → profile → <b>Personal intelligence</b> → Memory <b>off</b>; Connected apps all <b>on</b>.','As shown in the setup recording.'],
   ['conn',`Gemini → Profile icon → <b>Extensions</b> (newer versions may call it Apps or Connected apps): Google Workspace, Phone, Messages, Utilities / Clock <b>on</b>${has(p,'WhatsApp')?', WhatsApp <b>on</b>':''}${has(p,'Spotify')?', Spotify / YouTube Music <b>on</b>':''}.`,'Without these Gemini can\'t read Gmail, Calendar or Keep, send texts or set timers.']]],
  ['Persona data',[
   ['sync','Settings → Passwords &amp; accounts → test account → Account sync → everything <b>on</b> → ⋮ → <b>Sync now</b>. Wait a minute.','Staged data only appears after it syncs.'],
@@ -343,6 +345,7 @@ const A=p=>[
   ['wa',`WhatsApp → sign in and verify the number for this setup. Check the contacts and groups from <b>Setup ${p.n} — Contacts &amp; Messaging Groups</b> are there.`,'WhatsApp tasks message these exact names.',p=>has(p,'WhatsApp')],
   ['alm',`Clock → alarms from the setup sheet: <b>${esc(p.alarms||'')}</b>.`,'Alarm tasks start from these.',p=>p.alarms],
   ['media',`Google Photos: the photos from <b>Setup ${p.n} — Media Pack</b> are under Albums; download any that are missing. Chrome: the Media Pack web pages are bookmarked; bookmark any that are missing.`,'The client asks raters to load the staged photos and web pages for their setup.'],
+  ['pbk','Google Photos → profile picture → Photos settings → Backup <b>off</b>.','Otherwise your task recordings back up to the persona account.'],
   ['chk','Find a few staged items: Calendar events, Contacts, Gmail, Keep notes, Photos albums (Media Pack), Chrome bookmarks, Gemini → profile → Saved info.','Missing data is a setup fault. Tell your lead before any task.'],
   ['tst','Hold Power and ask "What\'s on my calendar this week?". Then Gemini → ☰ → press and hold the test chat → <b>Delete</b>.','Proves Gemini reads the persona\'s data and keeps the test out of real runs.']]]
 ];
@@ -373,6 +376,7 @@ const I=p=>[
   ['dcon','Settings → Apps → Contacts → Default Account → the persona\'s <b>Google</b> account.','New contacts must reach the persona\'s account.'],
   ['capp','Calendar app → Calendars → tick only the persona\'s Google calendar; untick iCloud, Birthdays, Holidays. Pull down to refresh.',''],
   ['gapps','App Store → install <b>Google Calendar, Google Photos, Chrome, Google Drive, YouTube</b> → sign in as the test account (Chrome with sync on). Google Calendar → Settings → General → Use device time zone <b>on</b>.','Before Turn 1 screens must match the Android phone.'],
+  ['ipbk','Google Photos → sign in with the test account → Backup <b>off</b> → <b>Continue without backup</b>.','Otherwise your recordings back up to the persona account.'],
   ['xtra',`Install the persona apps tasks open on screen: <b>${esc(p.apps)}</b> Sign in to the music app.`,'The client allows the music app sign-in on the iPhone.',p=>!/^None/.test(p.apps)],
   ['ialm',`Clock → add the setup sheet's alarms: <b>${esc(p.alarms||'')}</b>.`,'The client allows staging local alarms on the iPhone.',p=>p.alarms],
   ['ichk','Calendar shows staged events, Contacts → Lists shows the persona\'s Gmail contacts, Mail shows staged emails; Google Photos and Chrome show the Media Pack.','Missing data is a setup fault. Tell your lead.'],
@@ -382,16 +386,21 @@ const I=p=>[
 /* switching persona: [key, html, why, condition(p)] */
 const PA=p=>`Open each persona app for Setup ${p.n} (<b>${esc(p.apps)}</b>) and check it is signed in for this setup.`;
 const SA=p=>[
- ['Accounts on the phone',[
-  ['acc','Settings → Passwords, passkeys &amp; accounts: remove the previous persona\'s Google account, then add the <b>test account assigned to this task</b>. Only this account is listed.','Gemini can read and save to any account on the phone.'],
-  ['sync','Tap the test account → Account sync → everything <b>on</b> → ⋮ → <b>Sync now</b>. Wait a minute.','Staged data only appears after it syncs.']]],
+ ['Remove the old accounts',[
+  ['rem','Settings → Google (the account at the top) → <b>Manage accounts on this device</b> → tap each account → <b>Remove account</b>. Remove every account, including old persona accounts.','Another persona\'s data must not stay on the phone.'],
+  ['off','Open the Google apps and check that none is still signed in to any account.',''],]],
+ ['Sign in with this task\'s account',[
+  ['add','Settings → Google → <b>Sign in</b> → the <b>test account assigned to this task</b> → password → <b>I agree</b>. Wait about a minute for Google services to load.','Only this one account is on the phone.'],
+  ['sync','Tap the test account → Account sync → everything <b>on</b> → ⋮ → <b>Sync now</b>.','Staged data only appears after it syncs.']]],
  ['Open each app and check the account',[
-  ['gem','Gemini → profile icon (top right) → the <b>test account</b> is selected.',''],
-  ['cal','Google Calendar → profile picture → the <b>test account</b>. ☰: only this persona\'s calendar and Tasks are ticked, and the staged events show.',''],
-  ['gapps','Gmail, Contacts, Keep, Photos, Drive and Tasks → tap the profile picture in each → the <b>test account</b>.','Each app keeps its own account choice.'],
+  ['pho','Google Photos → profile picture → Photos settings → Backup <b>off</b>.','Otherwise your task recordings back up to the persona account.'],
+  ['gapps','Gmail, Contacts, Drive, Keep, Calendar and Tasks → tap the profile picture in each → the <b>test account</b>. Keep shows this persona\'s notes; Drive shows its files.','Each app keeps its own account choice.'],
+  ['cal','Google Calendar → ☰: only this persona\'s calendar and Tasks are ticked, and the staged events show.',''],
   ['chr','Chrome → profile picture → the <b>test account</b> with sync on; the persona\'s bookmarks show.',''],
+  ['gem','Gemini → profile icon (top right) → the <b>test account</b> → Get started.',''],
+  ['gset','Gemini → Settings → <b>Gemini Apps Activity</b> on, with every option ticked. <b>Personal intelligence</b> → Memory <b>off</b>; Connected apps all <b>on</b>.','Gemini needs these to read the screen and the persona\'s apps.'],
   ['papp',PA(p),'',p=>!/^None/.test(p.apps)],
-  ['saved','Gemini → profile → Saved info shows this persona\'s details.','']]],
+  ['inst','Play Store → install any app from the list above that is missing.','']]],
  ['Phone settings for this persona',[
   ['tz',`Settings → System → Date &amp; time → Time zone → ${tzPath}<b>${esc(p.tzl)}</b>.`,'Personas live in different time zones.'],
   ['alm',`Clock: delete the previous persona's alarms and timers, then add this persona's alarms: <b>${esc(p.alarms||'')}</b>.`,'',p=>p.alarms],
@@ -399,16 +408,23 @@ const SA=p=>[
   ['gps',`Fake GPS: stop the previous persona's location. If this task needs a location, start ${esc(p.name)}'s (<a href="#locguide">Location setup</a>).`,'']]]
 ];
 const SI=p=>[
- ['Accounts on the iPhone',[
-  ['mail','Settings → Apps → Mail → Mail Accounts: delete the previous persona\'s Google account. Add Account → Google → the <b>test account assigned to this task</b> → Mail, Contacts, Calendars <b>on</b>. Leave iCloud as it is.','Siri reads Google data only through accounts added here.'],
+ ['Remove the old Google accounts',[
+  ['grem','Open any Google app (for example Gmail) → profile picture → <b>Manage accounts on this device</b> → tap each account → <b>Remove from this device</b> → Remove.','The Google apps on the iPhone share one account list.'],
+  ['goff','Open each Google app and check that none is still signed in to any test account.','']]],
+ ['Sign in with this task\'s account',[
+  ['gadd','Gmail → profile picture → <b>Use another account</b> → Google → the <b>test account assigned to this task</b>. Turn on <b>Use in Gmail</b> when asked.','Old persona accounts may still be listed as inactive: never pick one of them.'],
+  ['mail','Settings → Apps → Mail → Mail Accounts: delete the previous persona\'s Google account. Add Account → Google → the same test account → Mail, Contacts, Calendars <b>on</b>. Leave iCloud as it is.','Siri reads Google data only through accounts added here.'],
   ['def','Settings → Apps → Calendar → Default Calendar → this persona\'s Google calendar. Settings → Apps → Contacts → Default Account → the persona\'s Google account.','Siri saves new events and contacts to these.']]],
  ['Open each app and check the account',[
+  ['ipho','Google Photos → sign in with the same account → Backup <b>off</b> → <b>Continue without backup</b>.','Otherwise your recordings back up to the persona account.'],
+  ['igapp','Google Calendar, Drive, Keep, YouTube and Chrome → tap the profile picture in each → the <b>test account</b> (Chrome with sync on).','Each app keeps its own account choice.'],
+  ['ikeep','Google Keep: wait for the notes to load; they are this persona\'s staged notes. Google Drive shows the staged files.',''],
   ['ical','Calendar app → Calendars: only this persona\'s Google calendar is ticked. Pull down to refresh; the staged events show.',''],
   ['icon','Contacts app → Lists: the persona\'s Gmail contacts show.',''],
   ['imail','Mail app → Mailboxes: the test account\'s inbox shows the staged emails.',''],
-  ['igapp','Google Calendar, Google Photos, Google Drive and YouTube → tap the profile picture in each → the <b>test account</b>. Sign out of the previous persona\'s account if it is still there.','Each app keeps its own account choice.'],
-  ['ichr','Chrome → profile picture → the <b>test account</b> with sync on; the persona\'s bookmarks show.',''],
-  ['ipapp',PA(p),'',p=>!/^None/.test(p.apps)]]],
+  ['igem','Gemini app → signed in with the <b>test account</b> → Get started. Settings → <b>Gemini Apps Activity</b> on, with every option ticked. Personal intelligence → Memory <b>off</b>; Connected apps all <b>on</b>.','As shown in the iPhone setup recording.'],
+  ['ipapp',PA(p),'',p=>!/^None/.test(p.apps)],
+  ['iinst','App Store → install any app from the list above that is missing.','']]],
  ['iPhone settings for this persona',[
   ['itz',`Settings → General → Date &amp; Time → Time Zone → <b>${esc(p.tz.split('/')[1].replace('_',' '))}</b> (${esc(p.tzl)}). Change only the time zone, never the date or clock.`,'A wrong clock stops Siri reaching Apple\'s servers.'],
   ['ialm',`Clock: delete the previous persona's alarms and timers, then add this persona's alarms: <b>${esc(p.alarms||'')}</b>.`,'',p=>p.alarms],
