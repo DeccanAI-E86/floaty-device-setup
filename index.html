@@ -81,9 +81,9 @@ button,input,select{font:inherit}
     <label for="tid">Task ID<input id="tid" list="tids" autocomplete="off" spellcheck="false" placeholder="D-23"></label>
     <datalist id="tids"></datalist>
     <div class="seg" role="group" aria-label="Phone state">
-     <button id="mFresh" aria-pressed="true">Fresh phone</button>
-     <button id="mReady" aria-pressed="false">Already set up</button>
+     <button id="mReady" aria-pressed="true">Already set up</button>
      <button id="mSwitch" aria-pressed="false">Switching persona</button>
+     <button id="mFresh" aria-pressed="false">Fresh phone</button>
     </div>
     <button id="thm" class="thm" aria-pressed="false">Dark mode</button>
    </div>
@@ -239,30 +239,27 @@ main{padding-block:28px 40px}
    </ol>
    <h3>Set <span class="pname"></span>'s location (before each location task)</h3>
    <ol>
-    <li>Connect <b>only this iPhone</b> to the Mac by cable and unlock it.</li>
-    <li>Copy this one command, paste it into Terminal and press Enter. It finds the iPhone, pairs it if needed, and sets <span class="pname"></span>'s location (<span class="coord lat"></span>, <span class="coord lon"></span>):
-     <div class="cmd"><pre id="cOne"></pre><button class="cp">Copy</button></div>
-     <span class="note">If the iPhone shows <b>Trust This Computer?</b>, tap Trust, enter the passcode and run the command again. Terminal shows the iPhone's ID, then the coordinates it set. The command only uses the iPhone plugged in by cable (State <b>connected</b>), never another team phone the Mac can reach over Wi-Fi.</span></li>
+    <li>Connect the iPhone to the Mac by cable and unlock it.</li>
+    <li>In Terminal, list the devices:
+     <div class="cmd"><pre>xcrun devicectl list devices</pre><button class="cp">Copy</button></div>
+     <span class="note">Find your iPhone's row: its <b>State</b> says <b>connected</b>. Copy the long ID in its <b>Identifier</b> column (it looks like 00008150-0012ABCD34EF001C).</span></li>
+    <li>Paste the Identifier here:
+     <div style="margin-top:6px"><label for="udid" class="note">iPhone Identifier</label><br><input id="udid" spellcheck="false" autocomplete="off" placeholder="Paste the Identifier or the whole line"></div>
+     <span class="note" id="udidMsg"></span></li>
+    <li>Copy this command, paste it into Terminal and press Enter. It sets <span class="pname"></span>'s location (<span class="coord lat"></span>, <span class="coord lon"></span>) on that iPhone:
+     <div class="cmd"><pre id="cSet"></pre><button class="cp" id="cpSet">Copy</button></div></li>
     <li>Open <b>Apple Maps</b>: the blue dot is in <span class="area"></span>. Keep the cable connected for the whole run.</li>
    </ol>
    <h3>Clear the location (after the task)</h3>
    <ol>
     <li>Paste this into Terminal. Apple Maps then shows your real location again.
-     <div class="cmd"><pre id="cOneClr"></pre><button class="cp">Copy</button></div></li>
+     <div class="cmd"><pre id="cClr"></pre><button class="cp" id="cpClr">Copy</button></div></li>
    </ol>
    <details class="man">
-    <summary>If it says "No iPhone connected by cable", shows an error, or Apple Maps doesn't move</summary>
+    <summary>If the command shows an error or Apple Maps doesn't move</summary>
     <ol>
-     <li>Check the cable, unlock the iPhone, and check that Developer Mode is on. Then run:
-      <div class="cmd"><pre>xcrun devicectl list devices</pre><button class="cp">Copy</button></div>
-      Look at the <b>State</b> column. The command only uses the row that says <b>connected</b>: that is the iPhone on the cable. <b>available (paired)</b> is a phone this Mac can reach without the cable, often another team iPhone nearby over Wi-Fi, so the command skips it rather than move the wrong phone. If your plugged-in iPhone shows <b>available (paired)</b> instead of connected, open Xcode → Window → <b>Devices and Simulators</b> until it connects and run the command again, or use the manual way below with its Identifier. If Terminal said "Set location to" but Apple Maps didn't move, check that the ID it printed is this iPhone's Identifier. Just <b>available</b> (and a Model that shows only "iPhone18,3") means this Mac isn't trusted yet: replug the cable, unlock, tap <b>Trust</b>. <b>unavailable</b> means the phone isn't connected.</li>
+     <li>Check the cable, unlock the iPhone, and check that Developer Mode is on. Run <code>xcrun devicectl list devices</code> again and check that the Identifier you pasted is on the row that says <b>connected</b>. <b>available (paired)</b> is a phone this Mac can reach without the cable, often another team iPhone nearby. If your plugged-in iPhone shows <b>available (paired)</b>, open Xcode → Window → <b>Devices and Simulators</b> until it shows connected. Just <b>available</b> means this Mac isn't trusted yet: replug the cable, unlock, tap <b>Trust</b>. <b>unavailable</b> means the phone isn't connected.</li>
      <li>No Trust prompt? iPhone → Settings → General → Transfer or Reset iPhone → Reset → <b>Reset Location &amp; Privacy</b>, then replug and tap Trust. Afterwards check that Siri's location is still While Using.</li>
-     <li>Manual way: paste the iPhone's Identifier from the list here, then use the commands below.
-      <div style="margin-top:6px"><label for="udid" class="note">iPhone Identifier</label><br><input id="udid" spellcheck="false" autocomplete="off" placeholder="Paste the Identifier or the whole line"></div>
-      <span class="note" id="udidMsg"></span>
-      <div class="cmd"><pre id="cPair"></pre><button class="cp" id="cpPair">Copy</button></div>
-      <div class="cmd"><pre id="cSet"></pre><button class="cp" id="cpSet">Copy</button></div>
-      <div class="cmd"><pre id="cClr"></pre><button class="cp" id="cpClr">Copy</button></div></li>
     </ol>
    </details>
   </div>
@@ -303,7 +300,7 @@ const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const store={get(k){try{return localStorage.getItem(k)==='1'}catch(e){return false}},set(k,v){try{v?localStorage.setItem(k,'1'):localStorage.removeItem(k)}catch(e){}},mode(v){try{if(v)localStorage.setItem('fl-mode',v);return localStorage.getItem('fl-mode')}catch(e){return v||null}}};
 const TASKS=Object.fromEntries(D.T.map(t=>[t.id,t]));
 $('#tids').innerHTML=D.T.map(t=>`<option value="${t.id}">${esc(t.cuj)}</option>`).join('');
-let mode=store.mode()||'fresh', cur=null;
+let mode='ready', cur=null;
 
 const UNIVERSAL='Google, Gemini, Phone by Google, Google Calendar, Contacts, Gmail, Drive, Photos, Maps, Clock, Messages, Chrome, YouTube and Google Keep';
 const has=(p,w)=>(p.apps||'').includes(w);
@@ -482,11 +479,8 @@ function fillCmd(){if(!cur)return;const p=D.P[cur.p];const raw=$('#udid').value.
  const id=u||'PASTE_IDENTIFIER_ABOVE';
  $('#cSet').textContent=`xcrun devicectl device simulate location coordinate --device ${id} --latitude ${p.lat} --longitude=${p.lon}`;
  $('#cClr').textContent=`xcrun devicectl device simulate location clear --device ${id}`;
- $('#cPair').textContent=`xcrun devicectl manage pair --device ${id}`;
- const find=`ID=$(xcrun devicectl list devices 2>/dev/null | grep -w connected | grep -Eo '[0-9A-Fa-f]{8}-[0-9A-Fa-f]{16}|[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}' | head -1); if [ -z "$ID" ]; then echo "No iPhone connected by cable. Unlock it, replug the cable and try again."; else echo "iPhone: $ID"; `;
- $('#cOne').textContent=find+`xcrun devicectl manage pair --device "$ID" >/dev/null 2>&1; xcrun devicectl device simulate location coordinate --device "$ID" --latitude ${p.lat} --longitude=${p.lon}; fi`;
- $('#cOneClr').textContent=find+`xcrun devicectl device simulate location clear --device "$ID"; fi`;
- ['#cpSet','#cpClr','#cpPair'].forEach(k=>{const b=$(k);b.disabled=!u;b.title=u?'':'Paste the Identifier first';b.style.opacity=u?1:.45});}
+
+ ['#cpSet','#cpClr'].forEach(k=>{const b=$(k);b.disabled=!u;b.title=u?'':'Paste the Identifier first';b.style.opacity=u?1:.45});}
 
 function head(){return '<div class="dh"><div>Check</div><div>Android</div><div>iPhone</div></div>'}
 /* row: [key, title, body, why, android?, iphone?, off?, hot?] */
