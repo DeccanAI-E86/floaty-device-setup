@@ -243,7 +243,7 @@ main{padding-block:28px 40px}
     <li>Copy this one command, paste it into Terminal and press Enter. It finds the iPhone, pairs it if needed, and sets <span class="pname"></span>'s location (<span class="coord lat"></span>, <span class="coord lon"></span>):
      <div class="cmd"><pre id="cOne"></pre><button class="cp">Copy</button></div>
      <span class="note">If the iPhone shows <b>Trust This Computer?</b>, tap Trust, enter the passcode and run the command again. Terminal shows the iPhone's ID, then the coordinates it set. The command only uses the iPhone plugged in by cable (State <b>connected</b>), never another team phone the Mac can reach over Wi-Fi.</span></li>
-    <li>Open <b>Apple Maps</b>: the blue dot is in <span class="area"></span>. Keep the cable connected for the whole run. Setting the location doesn't change the time zone; that is set separately.</li>
+    <li>Open <b>Apple Maps</b>: the blue dot is in <span class="area"></span>. Keep the cable connected for the whole run.</li>
    </ol>
    <h3>Clear the location (after the task)</h3>
    <ol>
@@ -324,7 +324,6 @@ const A=p=>[
   ['apps',`Play Store → profile → Manage apps &amp; device → <b>Update all</b>. Install: ${UNIVERSAL}. Persona apps: <b>${esc(p.apps)}</b> Open Google Calendar once.`,'Gemini can only use installed apps. Use Play Store versions only, never test builds.'],
   ['def','Settings → Apps → Default apps: Phone app → <b>Phone by Google</b>; SMS app → <b>Messages</b>.','Gemini calls and texts through Google\'s apps.'],
   ['rcs','Messages → profile → Messages settings → RCS chats → <b>on</b>.','The client lists Messages with RCS enabled.'],
-  ['tza',`Settings → System → Date &amp; time: Set time zone automatically <b>off</b>; Set time automatically <b>on</b>. Time zone → ${tzPath}<b>${esc(p.tzl)}</b>.`,'The persona\'s timezone from Setup &amp; Profiles.'],
   ['scr','Settings → Display → Screen timeout → the <b>longest</b> option. Dark theme <b>off</b>. Accessibility → Color correction <b>off</b>.','A sleeping screen closes the overlay; both phones must start on the same light screen.'],
   ['dev','Play Store → install <b>Fake GPS</b> (<a href="#locguide">Location setup</a>). Settings → About phone → tap Build number 7 times. Settings → System → Developer options → Select mock location app → <b>Fake GPS</b>.','Android only lets the chosen app set a fake position.',p=>p.locTasks.length],
   ['gla','Settings → Location → Location services → Google Location Accuracy → <b>off</b>.','Otherwise the phone jumps back to your real location.',p=>p.locTasks.length]]],
@@ -342,7 +341,7 @@ const A=p=>[
   ['conn',`Gemini → Profile icon → <b>Extensions</b> (newer versions may call it Apps or Connected apps): Google Workspace, Phone, Messages, Utilities / Clock <b>on</b>${has(p,'WhatsApp')?', WhatsApp <b>on</b>':''}${has(p,'Spotify')?', Spotify / YouTube Music <b>on</b>':''}.`,'Without these Gemini can\'t read Gmail, Calendar or Keep, send texts or set timers.']]],
  ['Persona data',[
   ['sync','Settings → Passwords &amp; accounts → test account → Account sync → everything <b>on</b> → ⋮ → <b>Sync now</b>. Wait a minute.','Staged data only appears after it syncs.'],
-  ['cal','Google Calendar → ☰ → tick only the persona\'s calendar and Tasks; untick Birthdays and Holidays. ☰ → Settings → General → <b>Use device time zone</b> on.','Other calendars add events that aren\'t the persona\'s.'],
+  ['cal','Google Calendar → ☰ → tick only the persona\'s calendar and Tasks; untick Birthdays and Holidays.','Other calendars add events that aren\'t the persona\'s.'],
   ['gap','In Contacts, Gmail, Keep, Photos, Drive and Tasks → profile picture → the <b>test account</b>. Chrome → sign in as the test account with <b>sync on</b>.','Each app picks its own account; bookmarks only show with sync on.'],
   ['wa',`WhatsApp → sign in and verify the number for this setup. Check the contacts and groups from <b>Setup ${p.n} — Contacts &amp; Messaging Groups</b> are there.`,'WhatsApp tasks message these exact names.',p=>has(p,'WhatsApp')],
   ['alm',`Clock → alarms from the setup sheet: <b>${esc(p.alarms||'')}</b>.`,'Alarm tasks start from these.',p=>p.alarms],
@@ -359,7 +358,6 @@ const I=p=>[
  ['iPhone settings',[
   ['imsg','Settings → Apps → Messages → iMessage <b>off</b>. Settings → Apps → FaceTime → <b>off</b>.','They bring the Apple Account\'s own messages and calls onto the phone.'],
   ['ios','Settings → General → Software Update → <b>iOS 27 or later</b>; Automatic Updates <b>off</b>.','The client requires iOS 27+, and every run should use the same version.'],
-  ['dt',`Settings → General → Date &amp; Time → Set Automatically <b>off</b> → Time Zone → <b>${esc(p.tz.split('/')[1].replace('_',' '))}</b> (${esc(p.tzl)}). Change only the time zone, never the date or clock.`,'The client asks for the persona\'s city time zone. A wrong clock stops Siri reaching Apple\'s servers.'],
   ['al','Settings → Display &amp; Brightness → Auto-Lock → <b>Never</b>.','If the phone locks mid-task, Siri closes.'],
   ['saf','Settings → Apps → Safari → Search Engine → <b>Google</b>.','"Search Google" prompts go through Safari.'],
   ['loc','Settings → Privacy &amp; Security → Location Services <b>on</b> → Siri → <b>While Using</b>.','Without this Siri can\'t read the location, even when Maps can.'],
@@ -374,10 +372,10 @@ const I=p=>[
  ['Persona account',[
   ['add','Settings → Apps → Mail → Mail Accounts → Add Account → Google → the <b>test account</b>. If Google asks "Is it you?", approve it on the Android phone.','Siri reads Google data only through accounts added here.'],
   ['what','On the account: <b>Mail, Contacts, Calendars on</b>; Notes off → Save.','Notes here is Apple Notes, not Keep.'],
-  ['dcal','Settings → Apps → Calendar: Default Calendar → the persona\'s Google calendar; Default Alert Times → Events → <b>None</b>; Time Zone Override <b>off</b>.','Siri saves events to the default calendar.'],
+  ['dcal','Settings → Apps → Calendar: Default Calendar → the persona\'s Google calendar; Default Alert Times → Events → <b>None</b>.','Siri saves events to the default calendar.'],
   ['dcon','Settings → Apps → Contacts → Default Account → the persona\'s <b>Google</b> account.','New contacts must reach the persona\'s account.'],
   ['capp','Calendar app → Calendars → tick only the persona\'s Google calendar; untick iCloud, Birthdays, Holidays. Pull down to refresh.',''],
-  ['gapps','App Store → install <b>Google Calendar, Google Photos, Chrome, Google Drive, YouTube</b> → sign in as the test account (Chrome with sync on). Google Calendar → Settings → General → Use device time zone <b>on</b>.','Before Turn 1 screens must match the Android phone.'],
+  ['gapps','App Store → install <b>Google Calendar, Google Photos, Chrome, Google Drive, YouTube</b> → sign in as the test account (Chrome with sync on).','Before Turn 1 screens must match the Android phone.'],
   ['ipbk','Google Photos → sign in with the test account → Backup <b>off</b> → <b>Continue without backup</b>.','Otherwise your recordings back up to the persona account.'],
   ['xtra',`Install the persona apps tasks open on screen: <b>${esc(p.apps)}</b> Sign in to the music app.`,'The client allows the music app sign-in on the iPhone.',p=>!/^None/.test(p.apps)],
   ['ialm',`Clock → add the setup sheet's alarms: <b>${esc(p.alarms||'')}</b>.`,'The client allows staging local alarms on the iPhone.',p=>p.alarms],
@@ -406,7 +404,6 @@ const SA=p=>[
   ['papp',PA(p),'',p=>!/^None/.test(p.apps)],
   ['inst','Play Store → install any app from the list above that is missing.','']]],
  ['Phone settings for this persona',[
-  ['tz',`Settings → System → Date &amp; time → Time zone → ${tzPath}<b>${esc(p.tzl)}</b>.`,'Personas live in different time zones.'],
   ['alm',`Clock: delete the previous persona's alarms and timers, then add this persona's alarms: <b>${esc(p.alarms||'')}</b>.`,'',p=>p.alarms],
   ['almx','Clock: delete the previous persona\'s alarms and timers.','',p=>!p.alarms],
   ['gps',`Fake GPS: stop the previous persona's location. If this task needs a location, start ${esc(p.name)}'s (<a href="#locguide">Location setup</a>).`,'']]]
@@ -430,7 +427,6 @@ const SI=p=>[
   ['ipapp',PA(p),'',p=>!/^None/.test(p.apps)],
   ['iinst','App Store → install any app from the list above that is missing.','']]],
  ['iPhone settings for this persona',[
-  ['itz',`Settings → General → Date &amp; Time → Time Zone → <b>${esc(p.tz.split('/')[1].replace('_',' '))}</b> (${esc(p.tzl)}). Change only the time zone, never the date or clock.`,'A wrong clock stops Siri reaching Apple\'s servers.'],
   ['ialm',`Clock: delete the previous persona's alarms and timers, then add this persona's alarms: <b>${esc(p.alarms||'')}</b>.`,'',p=>p.alarms],
   ['ialmx','Clock: delete the previous persona\'s alarms and timers.','',p=>!p.alarms],
   ['iloc',`Clear the previous persona's location from the Mac or the Windows app. If this task needs a location, set ${esc(p.name)}'s (<a href="#locguide">Location setup</a>).`,'']]]
@@ -456,7 +452,7 @@ function render(id){
  cur=t;const p=D.P[t.p];
  try{history.replaceState(null,'','#'+t.id)}catch(e){}
  $('#who').innerHTML=`<h2>${esc(t.id)} · ${esc(p.name)}</h2><div class="sub">${esc(t.cuj)}</div>
-  <dl class="kv"><dt>Setup</dt><dd>${p.n} · ${esc(p.area)}</dd><dt>Time zone</dt><dd>${esc(p.tzl)}</dd><dt>Location</dt><dd class="nw">${p.lat}, ${p.lon}</dd><dt>Apps used</dt><dd>${esc(t.tools)}</dd></dl>`;
+  <dl class="kv"><dt>Setup</dt><dd>${p.n} · ${esc(p.area)}</dd>${t.sim.length?`<dt>Time zone</dt><dd>${esc(p.tzl)}</dd>`:''}<dt>Location</dt><dd class="nw">${p.lat}, ${p.lon}</dd><dt>Apps used</dt><dd>${esc(t.tools)}</dd></dl>`;
  const cs=t.c.map(x=>x[0]);
  $('#tk').innerHTML=taskHTML(t);
  $('#mFresh').setAttribute('aria-pressed',mode==='fresh');$('#mReady').setAttribute('aria-pressed',mode==='ready');$('#mSwitch').setAttribute('aria-pressed',mode==='switch');
@@ -504,12 +500,12 @@ function bmRow(t){const L=(window.FLB||{})[t.id];if(!L)return [];const m=L.lengt
  return [['bmk','Chrome bookmark'+(m?'s':'')+' for this task',`: on your laptop, open Chrome → profile icon (top right) → <b>Add</b> a new profile → sign in with the <b>test account assigned to this task</b> and turn on sync. Open ${m?'each link':'the link'} below and bookmark it (☆ in the address bar) with the name <b>exactly</b> as shown.<span class="bml">${L.map(([n,u])=>`<span class="bm"><code>${esc(n)}</code><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a></span>`).join('')}</span>Then open Chrome on each phone, signed in as the same account → Bookmarks, and check ${m?'they are':'it is'} there.`,`Chrome sync copies the bookmark to both phones, so the task can start from it. All bookmarks are in the <a href="${BMS}" target="_blank" rel="noopener">Floaty Chrome bookmarks sheet</a>.`,1,1,0,1]];}
 function pre(t,p){
  const cs=Object.fromEntries(t.c);
- const usesCal=/Calendar/i.test(t.tools),tzNeed=usesCal||t.sim.length>0;
+ const usesCal=/Calendar/i.test(t.tools),tzNeed=t.sim.length>0;
  const R=[
   ['read','Read the task',' in the form: Starter, each pivot and its condition, and which phone records first.','',1,1],
-  ['tz','Time zone shows '+esc(p.tzl),ap(`Settings → System → Date &amp; time → Time zone → ${tzPath}<b>${esc(p.tzl)}</b>`,`Settings → General → Date &amp; Time → Time Zone → <b>${esc(p.tz.split('/')[1].replace('_',' '))}</b>`),'It is set once during setup; check it because this task '+(usesCal?'uses the calendar':'has a simulated time')+'.',1,1,!tzNeed,1],
+  ['tz','Time zone shows '+esc(p.tzl),ap(`Settings → System → Date &amp; time → Time zone → ${tzPath}<b>${esc(p.tzl)}</b>`,`Settings → General → Date &amp; Time → Time Zone → <b>${esc(p.tz.split('/')[1].replace('_',' '))}</b>`),'',1,1,!tzNeed,1],
   ['day','Run day = T',': read today\'s date in the persona\'s time zone. Staged events repeat weekly, so "today", "tomorrow" and weekdays count from this day.','India is 10.5 to 13.5 hours ahead, so the persona\'s day may still be yesterday.',1,1,!tzNeed],
-  ['sim','Simulated time or date',`<span class="client">${fmt(t.sim.join('; '))}</span>`,'Never change the iPhone\'s date or clock: Siri stops working. Ask your lead how to handle this before you start.',1,1,!t.sim.length,1],
+  ['sim','Simulated time or date',`<span class="client">${fmt(t.sim.join('; '))}</span>`,'',1,1,!t.sim.length,1],
   ['loc','Persona location: '+p.lat+', '+p.lon,ap(`Fake GPS (<a href="#locguide">Location setup</a>) → enter <b class="nw">${p.lat}</b>, <b class="nw">${p.lon}</b> → start. Google Maps shows the blue dot in ${esc(p.area)}.`,`set it from your Mac (Xcode) or the Windows app (see <a href="#locguide">Location setup</a>). Apple Maps shows the dot in ${esc(p.area)}. Clear it after the run.`),'Needed because: '+esc(t.locWhy)+'.',1,1,!t.loc,1],
   ['bt',cs.bt_off?'Bluetooth OFF':'Bluetooth audio connected',cs.bt_off?': turn Bluetooth off before Turn 1.':': pair and connect the earbuds or speaker before Turn 1.','',1,1,!(cs.bt_on||cs.bt_off),1],
   ['wifi','Wi-Fi OFF',': Wi-Fi off, mobile data on.','',1,1,!cs.wifi_off,1],
