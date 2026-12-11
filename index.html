@@ -239,16 +239,23 @@ main{padding-block:28px 40px}
    </ol>
    <h3>Set <span class="pname"></span>'s location (before each location task)</h3>
    <ol>
-    <li>Connect the iPhone to the Mac by cable and unlock it.</li>
-    <li>In Terminal, list the devices:
+    <li><b>Connect the device.</b> Plug the iPhone into the Mac with a cable and unlock the iPhone. Keep it unlocked until the location is set.</li>
+    <li><b>Allow.</b> If the iPhone asks <b>Allow accessory to connect?</b>, tap <b>Allow</b>.</li>
+    <li><b>Trust.</b> If the iPhone asks <b>Trust This Computer?</b>, tap <b>Trust</b> and enter the iPhone passcode. If the Mac shows a prompt too, click <b>Trust</b> or <b>Allow</b>.</li>
+    <li><b>Find the device.</b> Open Terminal on the Mac, then copy this command, paste it and press Enter:
      <div class="cmd"><pre>xcrun devicectl list devices</pre><button class="cp">Copy</button></div>
-     <span class="note">Find your iPhone's row: its <b>State</b> says <b>connected</b>. Copy the long ID in its <b>Identifier</b> column (it looks like 00008150-0012ABCD34EF001C).</span></li>
-    <li>Paste the Identifier here:
-     <div style="margin-top:6px"><label for="udid" class="note">iPhone Identifier</label><br><input id="udid" spellcheck="false" autocomplete="off" placeholder="Paste the Identifier or the whole line"></div>
-     <span class="note" id="udidMsg"></span></li>
-    <li>Copy this command, paste it into Terminal and press Enter. It sets <span class="pname"></span>'s location (<span class="coord lat"></span>, <span class="coord lon"></span>) on that iPhone:
-     <div class="cmd"><pre id="cSet"></pre><button class="cp" id="cpSet">Copy</button></div></li>
-    <li>Open <b>Apple Maps</b>: the blue dot is in <span class="area"></span>. Keep the cable connected for the whole run.</li>
+     <span class="note">Terminal shows a table: Name, Hostname, Identifier, State, Model. Your iPhone is the row whose <b>State</b> is <b>connected</b>, or <b>available</b> if this Mac hasn't paired with it yet. Rows that say <b>unavailable</b> are other phones that aren't plugged in. Not sure which row is yours? Unplug the iPhone, run the command again, and see which row changes to unavailable.</span></li>
+    <li><b>Copy the UDID.</b> In your iPhone's row, the <b>Identifier</b> column has a long ID followed by "(UDID)", for example <code>00008150-00191D961413C01C (UDID)</code>. Select only the ID (not "(UDID)") by dragging over it, press <b>Cmd + C</b>, then paste it here with <b>Cmd + V</b>:
+     <div style="margin-top:6px"><label for="udid" class="note">iPhone UDID (Identifier)</label><br><input id="udid" spellcheck="false" autocomplete="off" placeholder="Paste the UDID or the whole row"></div>
+     <span class="note" id="udidMsg"></span>
+     <span class="note">You can paste the whole row too: the page picks out the ID. The commands below fill in with it.</span></li>
+    <li><b>Pair the device</b> (once per iPhone on this Mac). Copy this command, paste it into Terminal and press Enter:
+     <div class="cmd"><pre id="cPair"></pre><button class="cp" id="cpPair">Copy</button></div>
+     <span class="note">If the iPhone asks <b>Trust This Computer?</b>, tap <b>Trust</b> and enter the passcode. Then run <code>xcrun devicectl list devices</code> again: your row's <b>State</b> should now say <b>connected</b> and the <b>Model</b> should show the full name (for example "iPhone 17 Pro (iPhone18,1)"). If it was already paired, this step changes nothing.</span></li>
+    <li><b>Set the location.</b> Copy this command, paste it into Terminal and press Enter. It sets <span class="pname"></span>'s location (<span class="coord lat"></span>, <span class="coord lon"></span>) on that iPhone:
+     <div class="cmd"><pre id="cSet"></pre><button class="cp" id="cpSet">Copy</button></div>
+     <span class="note">Terminal answers <b>Set location to:</b> with the coordinates.</span></li>
+    <li><b>Check.</b> Open <b>Apple Maps</b>: the blue dot is in <span class="area"></span>. Keep the cable connected for the whole run.</li>
    </ol>
    <h3>Clear the location (after the task)</h3>
    <ol>
@@ -256,9 +263,10 @@ main{padding-block:28px 40px}
      <div class="cmd"><pre id="cClr"></pre><button class="cp" id="cpClr">Copy</button></div></li>
    </ol>
    <details class="man">
-    <summary>If the command shows an error or Apple Maps doesn't move</summary>
+    <summary>If a command shows an error or Apple Maps doesn't move</summary>
     <ol>
-     <li>Check the cable, unlock the iPhone, and check that Developer Mode is on. Run <code>xcrun devicectl list devices</code> again and check that the Identifier you pasted is on the row that says <b>connected</b>. <b>available (paired)</b> is a phone this Mac can reach without the cable, often another team iPhone nearby. If your plugged-in iPhone shows <b>available (paired)</b>, open Xcode → Window → <b>Devices and Simulators</b> until it shows connected. Just <b>available</b> means this Mac isn't trusted yet: replug the cable, unlock, tap <b>Trust</b>. <b>unavailable</b> means the phone isn't connected.</li>
+     <li><b>"The device must be paired before it can be connected"</b>: do step 6 (Pair the device), tap Trust on the iPhone, then run the location command again.</li>
+     <li>Check the cable, unlock the iPhone, and check that Developer Mode is on. Run <code>xcrun devicectl list devices</code> again and check that the UDID you pasted is on the row that says <b>connected</b>. <b>available (paired)</b> is a phone this Mac can reach without the cable, often another team iPhone nearby. If your plugged-in iPhone shows <b>available (paired)</b>, open Xcode → Window → <b>Devices and Simulators</b> until it shows connected. Just <b>available</b> (and a Model that shows only "iPhone18,3" or "iPhone18,1") means this Mac isn't trusted yet: do step 6. <b>unavailable</b> means the phone isn't connected.</li>
      <li>No Trust prompt? iPhone → Settings → General → Transfer or Reset iPhone → Reset → <b>Reset Location &amp; Privacy</b>, then replug and tap Trust. Afterwards check that Siri's location is still While Using.</li>
     </ol>
    </details>
@@ -479,8 +487,9 @@ function fillCmd(){if(!cur)return;const p=D.P[cur.p];const raw=$('#udid').value.
  const id=u||'PASTE_IDENTIFIER_ABOVE';
  $('#cSet').textContent=`xcrun devicectl device simulate location coordinate --device ${id} --latitude ${p.lat} --longitude=${p.lon}`;
  $('#cClr').textContent=`xcrun devicectl device simulate location clear --device ${id}`;
+ $('#cPair').textContent=`xcrun devicectl manage pair --device ${id}`;
 
- ['#cpSet','#cpClr'].forEach(k=>{const b=$(k);b.disabled=!u;b.title=u?'':'Paste the Identifier first';b.style.opacity=u?1:.45});}
+ ['#cpSet','#cpClr','#cpPair'].forEach(k=>{const b=$(k);b.disabled=!u;b.title=u?'':'Paste the Identifier first';b.style.opacity=u?1:.45});}
 
 function head(){return '<div class="dh"><div>Check</div><div>Android</div><div>iPhone</div></div>'}
 /* row: [key, title, body, why, android?, iphone?, off?, hot?] */
