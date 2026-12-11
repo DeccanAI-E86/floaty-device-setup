@@ -454,7 +454,7 @@ function taskHTML(t){const q=(window.FLQ||{})[t.id];
 function render(id){
  const t=TASKS[id];
  if(!t){$('#who').innerHTML='<h2>Pick a task</h2><p class="sub">Type a task ID such as D-23 or E-06.</p>';$('#tk').innerHTML='';$('#prog').innerHTML='';$('#once').hidden=true;$('#sw').hidden=true;$('#pre').innerHTML='<div class="empty">Enter a task ID above.</div>';return}
- cur=t;const p=D.P[t.p];
+ if(!cur||cur.id!==t.id)$('#udid').value='';cur=t;const p=D.P[t.p];
  try{history.replaceState(null,'','#'+t.id)}catch(e){}
  $('#who').innerHTML=`<h2>${esc(t.id)} · ${esc(p.name)}</h2><div class="sub">${esc(t.cuj)}</div>
   <dl class="kv"><dt>Setup</dt><dd>${p.n} · ${esc(p.area)}</dd>${t.sim.length?`<dt>Time zone</dt><dd>${esc(p.tzl)}</dd>`:''}<dt>Location</dt><dd class="nw">${p.lat}, ${p.lon}</dd><dt>Apps used</dt><dd>${esc(t.tools)}</dd></dl>`;
@@ -482,8 +482,8 @@ function fillCmd(){if(!cur)return;const p=D.P[cur.p];const raw=$('#udid').value.
  document.querySelectorAll('#locguide .pname').forEach(e=>e.textContent=p.name);
  const msg=$('#udidMsg');
  if(raw&&!u){msg.textContent='That doesn\'t look like an Identifier. Copy the long ID from the Identifier column.';}
- else if(u){msg.textContent='Using '+u+'. Saved in this browser.';}
- else{msg.textContent='Saved in this browser once pasted.';}
+ else if(u){msg.textContent='Using '+u+'.';}
+ else{msg.textContent='';}
  const id=u||'PASTE_IDENTIFIER_ABOVE';
  $('#cSet').textContent=`xcrun devicectl device simulate location coordinate --device ${id} --latitude ${p.lat} --longitude=${p.lon}`;
  $('#cClr').textContent=`xcrun devicectl device simulate location clear --device ${id}`;
@@ -559,10 +559,11 @@ $('#mReady').addEventListener('click',()=>{mode='ready';store.mode(mode);render(
 $('#mSwitch').addEventListener('click',()=>{mode='switch';store.mode(mode);render(cur&&cur.id)});
 $('#clrT').addEventListener('click',()=>{if(!cur)return;document.querySelectorAll('#pre input,#runl input').forEach(x=>{x.checked=false;store.set(x.dataset.k,false)});recount()});
 $('#clrP').addEventListener('click',()=>{if(!cur)return;document.querySelectorAll('#onceA input,#onceI input,#swA input,#swI input').forEach(x=>{x.checked=false;store.set(x.dataset.k,false);x.closest('.step').classList.remove('done')});recount()});
-try{$('#udid').value=localStorage.getItem('fl-udid')||''}catch(e){}
-$('#udid').addEventListener('input',()=>{try{localStorage.setItem('fl-udid',$('#udid').value.trim())}catch(e){}fillCmd()});
+try{localStorage.removeItem('fl-udid')}catch(e){}try{document.cookie='fl-udid=;max-age=0;path=/'}catch(e){}
+$('#udid').addEventListener('input',()=>{fillCmd()});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>{x.setAttribute('aria-selected',x===b);$('#'+x.dataset.g).hidden=x!==b})}));
 document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{const pre=b.previousElementSibling;try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected'}setTimeout(()=>{b.textContent='Copy'},1500)}));
+['#cpSet','#cpClr'].forEach(k=>$(k).addEventListener('click',()=>setTimeout(()=>{$('#udid').value='';fillCmd()},400)));
 const start=(location.hash||'').slice(1).toUpperCase();
 const first=TASKS[start]?start:'D-23';
 $('#tid').value=first;render(first);
